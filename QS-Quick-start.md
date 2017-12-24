@@ -42,6 +42,11 @@ public class E2CubeMovementBehaviour : MonoBehaviour
     public float Speed = 2.0f; //< The movement speed factor
     private Vector3 m_position;
 
+    private void Awake()
+    {
+        CubeMovementManager.BehavioursToUpdate.Add(this);
+    }
+
     public void OnUpdate()
     {
         if (Input.GetKey(KeyCode.LeftArrow))
@@ -61,9 +66,9 @@ Simply create another file called `CubeMovementManager.cs`
 using System.Collections.Generic;
 using UnityEngine;
 
-public class E2CubeMovementManager : MonoBehaviour
+public class CubeMovementManager : MonoBehaviour
 {
-    public static List<E2CubeMovementBehaviour> BehavioursToUpdate = new List<E2CubeMovementBehaviour>();
+    public static List<CubeMovementBehaviour> BehavioursToUpdate = new List<CubeMovementBehaviour>();
 
     private void Update()
     {
@@ -79,3 +84,8 @@ public class E2CubeMovementManager : MonoBehaviour
 Ok, when we are going to get a lot of cubes, it will cause less performance impact on Unity. But can we improve that? Yes we can, and multithreading is the best choice, so let's see how we could convert this code to the **Eudi** way!
 
 ### Eudi way
+
+Ok, let's get to the interesting part!
+First, let's forget how the standard way work.
+Let's create four new files: `CubeMovementComponent.cs` `CubeMovementContractPosition.cs` `CubeMovementDataInput.cs` `CubeMovementWorker.cs`  
+Put those new files in new folders: `Actors/CubeMovement`

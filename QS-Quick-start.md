@@ -222,7 +222,7 @@ Add this to the worker function, **WorkerUpdate()**:
 ContractPosition.Position.x = (DataInput.HorizontalValue * DataInput.Speed) * ev.WorkerTask.ReplicaTime.TimeDelta;
 ```
 
-We modified the **position** field of the contract based on the **Horizontal** value of the input provided by the field **DataInput**, and to move things at the same value every second, we multiply the result by **ev.WorkerTask.ReplicaTime.TimeDelta** (There is also a class called **EudiReplicaTime** but it's not accurate for threading)
+We modified the **position** field of the contract based on the **Horizontal** value of the input provided by the field **DataInput**, and to move things at the same value every second, we multiply the result by **ev.WorkerTask.ReplicaTime.TimeDelta** (There is also a class called **EudiReplicaTime** but it's not accurate for threading but reflect more **UnityEngine.Time**)
 
 Now add this to the component function, **UnityUpdate()**:
 

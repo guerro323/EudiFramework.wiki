@@ -99,6 +99,8 @@ using UnityEngine;
 
 public class CubeMovementComponent : EudiComponentBehaviour
 {
+    public CubeMovementContractPosition contractPosition;
+
     protected override void UnityAwake()
     {
         
@@ -127,5 +129,112 @@ public class CubeMovementContractPosition : EudiComponentContract
 public class CubeMovementDataInput
 {
     public float HorizontalValue;
+    public float Speed;
 }
 ```
+
+**CubeMovementWorker.cs**
+```c#
+using EudiFramework;
+using EudiFramework.Threading;
+using UnityEngine;
+
+public class CubeMovementWorker : EudiComponentWorker
+{
+    public CubeMovementContractPosition ContractPosition;
+    public CubeMovementDataInput        DataInput;
+
+    public CubeMovementWorker(out CubeMovementContractPosition,
+        ref CubeMovementDataInput dataInput)
+    {
+
+    }
+
+    protected override void WorkerUpdate(EudiWorkerUpdateEvent ev)
+    {
+
+    }
+}
+```
+
+Ok, now let's understand each classes:  
+1. The main important class, the component **CubeMovementComponent** is the **Boss/View** class, it should only hold minimal logic and the contracts.  
+2. The second class **CubeMovementContractPosition** is the **Contract** class, it should only hold value fields that the **Worker** send to the **Boss/View** class.  
+3. The third class **CubeMovementDataInput** is the **Data** class, it should only hold value fields that the **Boss/View** send to the **Worker**.  
+4. The last class and important one **CubeMovementWorker** is the **Worker** class, it will do the majority of the logic.  
+
+
+***
+
+
+Ok, now let's fill each class with more data.  
+We are going to add the contract:  
+Let's work with the worker first.  
+
+**CubeMovementWorker.cs**
+```c#
+[EudiFieldContract] // You need to add this attribute for each contract
+public CubeMovementContractPosition contractPosition;
+public CubeMovementDataInput        DataInput;
+
+public CubeMovementWorker(out CubeMovementContractPosition contractPosition,
+        ref CubeMovementDataInput dataInput)
+{
+    contractPosition = ContractPosition = new CubeMovementContractPosition();
+    DataInput = dataInput;
+}
+```
+So what happened? We just added the possibility to get the new contract from the constructor and giving the Input Data.
+
+Now the principal class:  
+
+**CubeMovementComponent.cs**
+```c#
+[EudiFieldContract] // Also add the attribute here
+public CubeMovementContractPosition contractPosition;
+
+public CubeMovementDataInput DataInput = new CubeMovementDataInput();
+
+protected override void UnityAwake()
+{
+    AddWorker(new CubeMovementWorker(out contractPosition, ref DataInput));
+}
+```
+
+Now that the worker constructor gave us the possibility to get the contract, we can now get the contract from the component by creating a new Worker and giving it the field to fill with the new contract.  
+
+You also need to setup the threading system of the worker, do that in the worker constructor (add those lines at the end):  
+
+**CubeMovementWorker.cs** 
+```c#
+SetThreadCount(1);
+SetThreadShareParam(0, EudiThreading.GetThreadGroup<CubeMovementWorker>());
+```
+
+We just added a new thread! By default, all threads are executed every **0.006 seconds** (6ms=166fps); you can modify the refresh rate by editing the variable `WorkerTask.RefreshRate` from the callback `public override OnNewWorkerTask(WorkerTask workerTask, bool firstCreation);`
+The first param of `SetThreadShareParam(,)` is the workId, the second is the group (you can change the id of a group (threadId))
+
+Now, we need to setup the second most interesting part, the cube movement!  
+Add this to the worker function, **WorkerUpdate()**:
+
+**CubeMovementWorker.cs**  
+```c#
+ContractPosition.Position.x = (DataInput.HorizontalValue * DataInput.Speed) * ev.WorkerTask.ReplicaTime.TimeDelta;
+```
+
+We modified the **position** field of the contract based on the **Horizontal** value of the input provided by the field **DataInput**, and to move things at the same value every second, we multiply the result by **ev.WorkerTask.ReplicaTime.TimeDelta**
+
+Now add this to the component function, **UnityUpdate()**:
+
+**CubeMovementComponent.cs**
+```c#
+// Modify the input data...
+DataInput.HorizontalValue = Input.GetAxis("Horizontal");
+DataInput.Speed = Speed;
+// ...
+
+// Modify the position given by the result of the contract...
+transform.position = contractPosition.Position;
+```
+
+And now, it's finished! Yes, it was a long explanation, but it was also to give some tips. You can find the final code in `Exemple/E2CubeMovementWithArrows` folder (you will have two scenes to test each method: `scene_unity` and `scene_eudi`)

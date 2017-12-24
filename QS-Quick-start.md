@@ -7,7 +7,7 @@ This short page will show how to convert your scripts easily to **Eudi**.
 In this section, we are going to move a cube with the arrow keys, in both way, Unity and Eudi.  
 You can find this exemple in `Exemple/E2CubeMovementWithArrows`
 
-Jump to .
+[Jump to Eudi way](#eudi-way)
 
 ### Standard Unity Ways
 Let's look how we could make a simple cube moving with Unity.  

@@ -1,4 +1,4 @@
-# Thread group
+# Thread groups
 ***
 
 You have the possibility to use thread groups to manage the multithreading of a worker. You can also create your own thread group or even use the Unity thread group (if you don't want to use multi-threading possibilities).
